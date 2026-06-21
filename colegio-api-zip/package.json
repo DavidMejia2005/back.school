@@ -1,0 +1,33 @@
+{
+  "name": "colegio-api-mongodb",
+  "version": "2.0.0",
+  "description": "API RESTful para Sistema Basico de Colegio - MongoDB (NoSQL) - GA6-220501123-AA2-EV01",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js",
+    "seed": "node src/config/seed.js"
+  },
+  "keywords": [
+    "api",
+    "rest",
+    "colegio",
+    "mongodb",
+    "nosql",
+    "mongoose"
+  ],
+  "author": "Estudiante SENA",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.1",
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.2.0",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.3"
+  }
+}

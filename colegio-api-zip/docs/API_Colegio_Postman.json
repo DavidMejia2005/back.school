@@ -1,0 +1,360 @@
+{
+  "info": {
+    "name": "API Colegio MongoDB - GA6-220501123-AA2-EV01",
+    "description": "Coleccion de pruebas para la API RESTful del Sistema de Colegio (MongoDB / NoSQL).\n\n**Instrucciones:**\n1. Ejecuta 'Login Admin' (guarda el token automaticamente)\n2. Ejecuta 'Listar Grados' y 'Listar Materias' y 'Listar Profesores' (guardan IDs automaticamente)\n3. Prueba 'Crear Estudiante' (guarda su ID automaticamente)\n4. Ya puedes probar el resto de endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url",      "value": "http://localhost:3000", "type": "string" },
+    { "key": "token",         "value": "", "type": "string" },
+    { "key": "grado_id",      "value": "", "type": "string" },
+    { "key": "materia_id",    "value": "", "type": "string" },
+    { "key": "profesor_id",   "value": "", "type": "string" },
+    { "key": "estudiante_id", "value": "", "type": "string" },
+    { "key": "nota_id",       "value": "", "type": "string" },
+    { "key": "matricula_id",  "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "🔐 1. Autenticación",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "var resp = pm.response.json();",
+              "if (resp.success) { pm.collectionVariables.set('token', resp.datos.token); }",
+              "pm.test('Login exitoso', () => pm.response.to.have.status(200));"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin2024*\"\n}" },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api","auth","login"] }
+          }
+        },
+        {
+          "name": "Ver Perfil",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/auth/perfil", "host": ["{{base_url}}"], "path": ["api","auth","perfil"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏷️ 2. Catálogos (ejecutar para capturar IDs)",
+      "item": [
+        {
+          "name": "Listar Grados",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "var resp = pm.response.json();",
+              "if (resp.success && resp.datos.length > 0) { pm.collectionVariables.set('grado_id', resp.datos[0]._id); }"
+            ]}
+          }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/grados", "host": ["{{base_url}}"], "path": ["api","grados"] }
+          }
+        },
+        {
+          "name": "Listar Materias",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "var resp = pm.response.json();",
+              "if (resp.success && resp.datos.length > 0) { pm.collectionVariables.set('materia_id', resp.datos[0]._id); }"
+            ]}
+          }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/materias", "host": ["{{base_url}}"], "path": ["api","materias"] }
+          }
+        },
+        {
+          "name": "Listar Profesores",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "var resp = pm.response.json();",
+              "if (resp.success && resp.datos.length > 0) { pm.collectionVariables.set('profesor_id', resp.datos[0]._id); }"
+            ]}
+          }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/profesores", "host": ["{{base_url}}"], "path": ["api","profesores"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍🎓 3. Estudiantes",
+      "item": [
+        {
+          "name": "Listar todos los estudiantes",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "var resp = pm.response.json();",
+              "if (resp.success && resp.datos.length > 0) { pm.collectionVariables.set('estudiante_id', resp.datos[0]._id); }"
+            ]}
+          }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/estudiantes", "host": ["{{base_url}}"], "path": ["api","estudiantes"] }
+          }
+        },
+        {
+          "name": "Buscar estudiante por nombre",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/estudiantes?buscar=torres",
+              "host": ["{{base_url}}"], "path": ["api","estudiantes"],
+              "query": [{ "key": "buscar", "value": "torres" }]
+            }
+          }
+        },
+        {
+          "name": "Obtener estudiante por ID (con notas/matrículas)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/estudiantes/{{estudiante_id}}", "host": ["{{base_url}}"], "path": ["api","estudiantes","{{estudiante_id}}"] }
+          }
+        },
+        {
+          "name": "Crear estudiante",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "var resp = pm.response.json();",
+              "if (resp.success) { pm.collectionVariables.set('estudiante_id', resp.datos._id); }"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Laura\",\n  \"apellidos\": \"Hernández García\",\n  \"email\": \"l.hernandez@est.co\",\n  \"telefono\": \"3001234567\",\n  \"fecha_nac\": \"2010-05-15\",\n  \"grado_id\": \"{{grado_id}}\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/estudiantes", "host": ["{{base_url}}"], "path": ["api","estudiantes"] }
+          }
+        },
+        {
+          "name": "Actualizar estudiante",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"telefono\": \"3109998877\"\n}" },
+            "url": { "raw": "{{base_url}}/api/estudiantes/{{estudiante_id}}", "host": ["{{base_url}}"], "path": ["api","estudiantes","{{estudiante_id}}"] }
+          }
+        },
+        {
+          "name": "Desactivar estudiante (DELETE lógico)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/estudiantes/{{estudiante_id}}", "host": ["{{base_url}}"], "path": ["api","estudiantes","{{estudiante_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📝 4. Notas (embebidas en estudiante)",
+      "item": [
+        {
+          "name": "Ver notas de un estudiante",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/estudiantes/{{estudiante_id}}/notas?año_lectivo=2024",
+              "host": ["{{base_url}}"], "path": ["api","estudiantes","{{estudiante_id}}","notas"],
+              "query": [{ "key": "año_lectivo", "value": "2024" }]
+            }
+          }
+        },
+        {
+          "name": "Agregar nota a un estudiante",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "var resp = pm.response.json();",
+              "if (resp.success) { pm.collectionVariables.set('nota_id', resp.datos._id); }"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"materia\": \"{{materia_id}}\",\n  \"profesor\": \"{{profesor_id}}\",\n  \"periodo\": 2,\n  \"año_lectivo\": 2024,\n  \"nota\": 4.3,\n  \"observaciones\": \"Buen trabajo en el laboratorio\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/estudiantes/{{estudiante_id}}/notas", "host": ["{{base_url}}"], "path": ["api","estudiantes","{{estudiante_id}}","notas"] }
+          }
+        },
+        {
+          "name": "Listar notas de TODOS los estudiantes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/notas?año_lectivo=2024",
+              "host": ["{{base_url}}"], "path": ["api","notas"],
+              "query": [{ "key": "año_lectivo", "value": "2024" }]
+            }
+          }
+        },
+        {
+          "name": "Promedio de un estudiante",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/notas/promedio/{{estudiante_id}}?año_lectivo=2024",
+              "host": ["{{base_url}}"], "path": ["api","notas","promedio","{{estudiante_id}}"],
+              "query": [{ "key": "año_lectivo", "value": "2024" }]
+            }
+          }
+        },
+        {
+          "name": "Actualizar una nota",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"nota\": 4.8,\n  \"observaciones\": \"Corregido tras revisión\"\n}" },
+            "url": { "raw": "{{base_url}}/api/notas/{{estudiante_id}}/{{nota_id}}", "host": ["{{base_url}}"], "path": ["api","notas","{{estudiante_id}}","{{nota_id}}"] }
+          }
+        },
+        {
+          "name": "Eliminar una nota",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/notas/{{estudiante_id}}/{{nota_id}}", "host": ["{{base_url}}"], "path": ["api","notas","{{estudiante_id}}","{{nota_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📋 5. Matrículas (embebidas en estudiante)",
+      "item": [
+        {
+          "name": "Listar matrículas de todos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/matriculas?año_lectivo=2024",
+              "host": ["{{base_url}}"], "path": ["api","matriculas"],
+              "query": [{ "key": "año_lectivo", "value": "2024" }]
+            }
+          }
+        },
+        {
+          "name": "Registrar matrícula",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "var resp = pm.response.json();",
+              "if (resp.success) { pm.collectionVariables.set('matricula_id', resp.datos._id); }"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"estudiante_id\": \"{{estudiante_id}}\",\n  \"grado_id\": \"{{grado_id}}\",\n  \"año_lectivo\": 2025\n}" },
+            "url": { "raw": "{{base_url}}/api/matriculas", "host": ["{{base_url}}"], "path": ["api","matriculas"] }
+          }
+        },
+        {
+          "name": "Cambiar estado de matrícula",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"estado\": \"culminada\"\n}" },
+            "url": { "raw": "{{base_url}}/api/matriculas/{{estudiante_id}}/{{matricula_id}}/estado", "host": ["{{base_url}}"], "path": ["api","matriculas","{{estudiante_id}}","{{matricula_id}}","estado"] }
+          }
+        },
+        {
+          "name": "Eliminar matrícula",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/matriculas/{{estudiante_id}}/{{matricula_id}}", "host": ["{{base_url}}"], "path": ["api","matriculas","{{estudiante_id}}","{{matricula_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👨‍🏫 6. Profesores / 📚 Materias / 🏷️ Grados",
+      "item": [
+        {
+          "name": "Crear profesor",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Patricia\",\n  \"apellidos\": \"Suárez\",\n  \"email\": \"p.suarez@colegio.edu.co\",\n  \"telefono\": \"3051234567\",\n  \"especialidad\": \"Historia\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/profesores", "host": ["{{base_url}}"], "path": ["api","profesores"] }
+          }
+        },
+        {
+          "name": "Crear materia",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Artes\",\n  \"descripcion\": \"Educación artística y cultural\",\n  \"creditos\": 2\n}" },
+            "url": { "raw": "{{base_url}}/api/materias", "host": ["{{base_url}}"], "path": ["api","materias"] }
+          }
+        },
+        {
+          "name": "Ver grado con sus estudiantes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/grados/{{grado_id}}", "host": ["{{base_url}}"], "path": ["api","grados","{{grado_id}}"] }
+          }
+        }
+      ]
+    }
+  ]
+}
